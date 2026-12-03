@@ -2074,6 +2074,401 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /* ============================================================
+   FIXED CENTERED BACKGROUND: SPARKLES + LOOPED VIBRANT OUTLINE DOT
+   ============================================================ */
+(function () {
+    "use strict";
+
+    const LOGO_SRC = 'assets/logo.png';
+
+    function initGlobalFixedBackground() {
+        if (document.getElementById('sicoFixedBg')) return;
+
+        const bg = document.createElement('div');
+        bg.id = 'sicoFixedBg';
+        bg.className = 'sico-fixed-bg';
+        bg.setAttribute('aria-hidden', 'true');
+
+        bg.innerHTML = `
+            <canvas class="sico-fixed-sparkle-canvas" id="sicoFixedSparkleCanvas"></canvas>
+            <div class="sico-fixed-bg-core">
+                <div class="sico-logo-trace-wrap">
+                    <img src="${LOGO_SRC}" alt="" class="sico-fixed-bg-logo" id="sicoFixedBgLogo" decoding="async">
+                    <canvas class="sico-logo-trace-canvas" id="sicoLogoTraceCanvas"></canvas>
+                </div>
+            </div>
+        `;
+
+        document.body.insertBefore(bg, document.body.firstChild);
+
+        // --------------------------------------------------------
+        // A. Full-Viewport Continuous Sparkling Particles
+        // --------------------------------------------------------
+        const sparkleCanvas = document.getElementById('sicoFixedSparkleCanvas');
+        if (sparkleCanvas) {
+            const sCtx = sparkleCanvas.getContext('2d');
+            const colors = ['#06b6d4', '#10b981', '#ec4899', '#ff5e3a', '#a855f7', '#fbbf24'];
+            let sw = 0, sh = 0;
+            const sparks = [];
+            const COUNT = window.innerWidth < 768 ? 28 : 52;
+
+            function resizeSparkles() {
+                sw = sparkleCanvas.width = window.innerWidth;
+                sh = sparkleCanvas.height = window.innerHeight;
+            }
+
+            function spawnSpark(randomX) {
+                return {
+                    x: randomX ? Math.random() * sw : -10,
+                    y: Math.random() * sh,
+                    r: Math.random() * 2 + 0.7,
+                    vx: Math.random() * 0.65 + 0.25,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.045 + 0.02,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                };
+            }
+
+            resizeSparkles();
+            for (let i = 0; i < COUNT; i++) sparks.push(spawnSpark(true));
+
+            function animateSparkles() {
+                sCtx.clearRect(0, 0, sw, sh);
+                for (const s of sparks) {
+                    s.x += s.vx;
+                    s.y += s.vy + Math.sin(s.phase) * 0.2;
+                    s.phase += s.speed;
+                    const alpha = 0.2 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.7;
+
+                    sCtx.save();
+                    sCtx.globalAlpha = alpha;
+                    sCtx.fillStyle = s.color;
+                    sCtx.shadowColor = s.color;
+                    sCtx.shadowBlur = 10;
+                    sCtx.beginPath();
+                    sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    sCtx.fill();
+
+                    if (s.r > 1.5) {
+                        sCtx.beginPath();
+                        sCtx.moveTo(s.x - s.r * 2.8, s.y);
+                        sCtx.lineTo(s.x + s.r * 2.8, s.y);
+                        sCtx.moveTo(s.x, s.y - s.r * 2.8);
+                        sCtx.lineTo(s.x, s.y + s.r * 2.8);
+                        sCtx.strokeStyle = s.color;
+                        sCtx.lineWidth = 0.65;
+                        sCtx.stroke();
+                    }
+                    sCtx.restore();
+
+                    if (s.x > sw + 12 || s.y < -12 || s.y > sh + 12) {
+                        Object.assign(s, spawnSpark(false));
+                    }
+                }
+                requestAnimationFrame(animateSparkles);
+            }
+
+            window.addEventListener('resize', resizeSparkles, { passive: true });
+            animateSparkles();
+        }
+
+        // --------------------------------------------------------
+        // B. Smooth Outer Contour Extraction + Vibrant Highlight Dot
+        // --------------------------------------------------------
+        const logoImg = document.getElementById('sicoFixedBgLogo');
+        const traceCanvas = document.getElementById('sicoLogoTraceCanvas');
+        if (!logoImg || !traceCanvas) return;
+
+        function smoothClosedLoop(pts, passes) {
+            let cur = pts;
+            for (let p = 0; p < passes; p++) {
+                const n = cur.length;
+                const next = new Array(n);
+                for (let i = 0; i < n; i++) {
+                    const prevPt = cur[(i - 1 + n) % n];
+                    const currPt = cur[i];
+                    const nextPt = cur[(i + 1) % n];
+                    next[i] = {
+                        x: prevPt.x * 0.25 + currPt.x * 0.5 + nextPt.x * 0.25,
+                        y: prevPt.y * 0.25 + currPt.y * 0.5 + nextPt.y * 0.25
+                    };
+                }
+                cur = next;
+            }
+            return cur;
+        }
+
+        function resampleClosedLoop(pts, spacing) {
+            const out = [];
+            const n = pts.length;
+            if (n < 3) return out;
+            out.push({ x: pts[0].x, y: pts[0].y, jump: true });
+            let carry = 0;
+            for (let i = 0; i < n; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % n];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const segLen = Math.hypot(dx, dy);
+                if (segLen < 0.001) continue;
+                let dist = spacing - carry;
+                while (dist <= segLen) {
+                    const t = dist / segLen;
+                    out.push({ x: a.x + dx * t, y: a.y + dy * t, jump: false });
+                    dist += spacing;
+                }
+                carry = segLen - (dist - spacing);
+            }
+            return out;
+        }
+
+        function extractCleanContours(img, CW, CH) {
+            const SW = 260;
+            const SH = Math.max(1, Math.round(SW * (CH / CW)));
+            const off = document.createElement('canvas');
+            off.width = SW;
+            off.height = SH;
+            const oCtx = off.getContext('2d', { willReadFrequently: true });
+            oCtx.drawImage(img, 0, 0, SW, SH);
+
+            const { data } = oCtx.getImageData(0, 0, SW, SH);
+
+            // Detect transparent vs solid-white background automatically
+            const corners = [0, (SW - 1) * 4, (SH - 1) * SW * 4, (SW * SH - 1) * 4];
+            const isWhiteBg = corners.every(i =>
+                data[i + 3] > 235 && data[i] > 235 && data[i + 1] > 235 && data[i + 2] > 235
+            );
+
+            // Pad mask by 1px on all sides for safe Moore-Neighbor contour tracing
+            const PW = SW + 2;
+            const PH = SH + 2;
+            const mask = new Uint8Array(PW * PH);
+            for (let y = 0; y < SH; y++) {
+                for (let x = 0; x < SW; x++) {
+                    const i = (y * SW + x) * 4;
+                    const fg = isWhiteBg
+                        ? (data[i] < 232 || data[i + 1] < 232 || data[i + 2] < 232)
+                        : (data[i + 3] > 40);
+                    if (fg) mask[(y + 1) * PW + (x + 1)] = 1;
+                }
+            }
+
+            const compVisited = new Uint8Array(PW * PH);
+            const dirs = [
+                [-1, 0], [-1, -1], [0, -1], [1, -1],
+                [1, 0],  [1, 1],   [0, 1],  [-1, 1]
+            ];
+
+            const scaleX = CW / SW;
+            const scaleY = CH / SH;
+            const loops = [];
+
+            for (let y = 1; y < PH - 1; y++) {
+                for (let x = 1; x < PW - 1; x++) {
+                    const idx = y * PW + x;
+                    if (!mask[idx] || compVisited[idx] || mask[idx - 1]) continue;
+
+                    // 1. Trace clean clockwise outer contour (Moore-Neighbor)
+                    const rawLoop = [];
+                    let cx = x, cy = y;
+                    let searchDir = 1; // West (0) is background, start clockwise at NW (1)
+                    let firstMoveDir = -1;
+                    let steps = 0;
+
+                    while (steps < 4500) {
+                        rawLoop.push({ x: (cx - 1) * scaleX, y: (cy - 1) * scaleY });
+                        let moved = false;
+                        for (let k = 0; k < 8; k++) {
+                            const d = (searchDir + k) % 8;
+                            const nx = cx + dirs[d][0];
+                            const ny = cy + dirs[d][1];
+                            if (mask[ny * PW + nx]) {
+                                if (cx === x && cy === y && firstMoveDir !== -1 && d === firstMoveDir) {
+                                    steps = 9999; // closed cleanly
+                                    break;
+                                }
+                                if (cx === x && cy === y && firstMoveDir === -1) firstMoveDir = d;
+                                cx = nx;
+                                cy = ny;
+                                const backDir = (d % 2 === 0) ? (d + 6) % 8 : (d + 5) % 8;
+                                searchDir = (backDir + 1) % 8;
+                                moved = true;
+                                break;
+                            }
+                        }
+                        if (!moved) break;
+                        steps++;
+                    }
+
+                    // 2. Flood-fill this component so we skip internal holes & duplicates
+                    const queue = [idx];
+                    compVisited[idx] = 1;
+                    let head = 0;
+                    while (head < queue.length) {
+                        const q = queue[head++];
+                        const qx = q % PW;
+                        const qy = (q - qx) / PW;
+                        for (let d = 0; d < 8; d++) {
+                            const nx = qx + dirs[d][0];
+                            const ny = qy + dirs[d][1];
+                            const nIdx = ny * PW + nx;
+                            if (mask[nIdx] && !compVisited[nIdx]) {
+                                compVisited[nIdx] = 1;
+                                queue.push(nIdx);
+                            }
+                        }
+                    }
+
+                    // Keep significant shapes (peacock + EC&CCAC letters)
+                    if (rawLoop.length >= 22) {
+                        const smooth = smoothClosedLoop(rawLoop, 3);
+                        const resampled = resampleClosedLoop(smooth, 3.0);
+                        if (resampled.length >= 12) {
+                            const avgX = resampled.reduce((s, p) => s + p.x, 0) / resampled.length;
+                            loops.push({ avgX, pts: resampled });
+                        }
+                    }
+                }
+            }
+
+            // Order left-to-right (Peacock -> E -> C -> & -> C -> C -> A -> C)
+            loops.sort((a, b) => a.avgX - b.avgX);
+            return loops;
+        }
+
+        function startOutlineHighlight() {
+            if (!logoImg.naturalWidth || !logoImg.naturalHeight) return;
+
+            const aspect = logoImg.naturalHeight / logoImg.naturalWidth;
+            const CW = 860;
+            const CH = Math.max(1, Math.round(CW * aspect));
+            traceCanvas.width = CW;
+            traceCanvas.height = CH;
+            const ctx = traceCanvas.getContext('2d');
+
+            let loops = [];
+            try {
+                loops = extractCleanContours(logoImg, CW, CH);
+            } catch (e) {
+                loops = [];
+            }
+
+            if (!loops.length) return;
+
+            // Flatten into one continuous master loop sequence
+            const masterPath = [];
+            for (const loop of loops) {
+                for (let i = 0; i < loop.pts.length; i++) {
+                    masterPath.push(loop.pts[i]);
+                }
+            }
+
+            let head = 0;
+            let hue = 190;
+            const SPEED = 0.4;      // Smooth glide speed around the outline
+            const TRAIL_LEN = 60;   // Length of vibrant glowing highlight along the outline
+
+            function draw() {
+                ctx.clearRect(0, 0, CW, CH);
+
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+                // 1. Crisp Subtle Base Outline of the Entire Image
+                ctx.save();
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)';
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                for (const loop of loops) {
+                    const pts = loop.pts;
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    for (let i = 1; i < pts.length; i++) {
+                        ctx.lineTo(pts[i].x, pts[i].y);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Advance moving dot & vibrant neon color cycle
+                head = (head + SPEED) % masterPath.length;
+                hue = (hue + 0.35) % 360;
+                const headIdx = Math.floor(head);
+                const pt = masterPath[headIdx];
+                const vibrantColor = `hsl(${hue}, 100%, 60%)`;
+
+                // 2. Vibrant Multi-Color Neon Trail Highlighting the Outline
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                for (let t = 0; t < TRAIL_LEN; t++) {
+                    const i1 = (headIdx - t + masterPath.length) % masterPath.length;
+                    const i2 = (headIdx - t - 1 + masterPath.length) % masterPath.length;
+                    const p1 = masterPath[i1];
+                    const p2 = masterPath[i2];
+                    if (p1.jump) break; // Stop trail cleanly between separate letters
+
+                    const ratio = 1 - t / TRAIL_LEN;
+                    const segHue = (hue - t * 1.6 + 360) % 360;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = `hsla(${segHue}, 100%, 62%, ${ratio * 0.95})`;
+                    ctx.lineWidth = 1.6 + ratio * 5.2;
+                    ctx.shadowColor = `hsl(${segHue}, 100%, 58%)`;
+                    ctx.shadowBlur = 18 * ratio;
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // 3. Vibrant Radial Highlight Aura Around the Moving Dot
+                const aura = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 44);
+                aura.addColorStop(0, `hsla(${hue}, 100%, 78%, 0.9)`);
+                aura.addColorStop(0.35, `hsla(${(hue + 28) % 360}, 100%, 60%, 0.42)`);
+                aura.addColorStop(1, 'transparent');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 44, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4. Intense Vibrant Highlight Dot Core
+                ctx.save();
+                ctx.shadowColor = vibrantColor;
+                ctx.shadowBlur = 24;
+                ctx.fillStyle = vibrantColor;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 6.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                requestAnimationFrame(draw);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        if (logoImg.complete && logoImg.naturalWidth > 0) {
+            startOutlineHighlight();
+        } else {
+            logoImg.addEventListener('load', startOutlineHighlight, { once: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGlobalFixedBackground);
+    } else {
+        initGlobalFixedBackground();
+    }
+})();
+
+/* ============================================================
    FINAL SAFETY NETS
    ============================================================ */
 window.addEventListener('pageshow', () => {

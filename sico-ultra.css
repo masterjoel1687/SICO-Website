@@ -2769,3 +2769,432 @@ html[data-theme="light"] #contactForm textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   14. 4TH YEAR CORE LEADERSHIP (HIGH-CLASS EXECUTIVE) & SIMPLE ALUMNI
+   ========================================================================== */
+
+/* --- HIGH-CLASS 4TH YEAR COORDINATORS --- */
+#fourth-year-section .team-grid-4th.executive-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 26px !important;
+    perspective: 1400px;
+}
+
+#fourth-year-section .team-card.lead-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 32px 22px 26px !important;
+    border-radius: 28px !important;
+    background: linear-gradient(165deg, rgba(30, 33, 52, 0.92) 0%, rgba(12, 14, 22, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 22px 48px -20px rgba(0, 0, 0, 0.72) !important;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.45s var(--u-spring), box-shadow 0.35s ease, border-color 0.3s ease !important;
+}
+
+html[data-theme="light"] #fourth-year-section .team-card.lead-card {
+    background: linear-gradient(165deg, #ffffff 0%, #f8faff 100%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 18px 40px -18px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Subtle Luminous Top Accent Line */
+#fourth-year-section .team-card.lead-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #fbbf24, #ff5e3a, transparent);
+    opacity: 0.7;
+    transition: left 0.4s ease, right 0.4s ease, opacity 0.3s ease;
+    z-index: 2;
+}
+
+#fourth-year-section .team-card.lead-card:hover::before {
+    left: 8%;
+    right: 8%;
+    opacity: 1;
+}
+
+/* Diagonal Glass Shimmer Sweep */
+#fourth-year-section .team-card.lead-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -135%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(108deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 2;
+}
+
+#fourth-year-section .team-card.lead-card:hover::after {
+    left: 145%;
+}
+
+#fourth-year-section .team-card.lead-card:hover {
+    transform: translateY(-10px) scale(1.025) !important;
+    border-color: rgba(251, 191, 36, 0.45) !important;
+    box-shadow: 0 30px 64px -18px rgba(0, 0, 0, 0.78), 0 0 40px rgba(251, 191, 36, 0.14) !important;
+}
+
+html[data-theme="light"] #fourth-year-section .team-card.lead-card:hover {
+    border-color: rgba(225, 29, 72, 0.35) !important;
+    box-shadow: 0 26px 54px -16px rgba(15, 23, 42, 0.18), 0 0 30px rgba(225, 29, 72, 0.1) !important;
+}
+
+#fourth-year-section .team-card.lead-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Elevated Portrait Frame */
+#fourth-year-section .team-card.lead-card .team-photo {
+    width: 120px !important;
+    height: 120px !important;
+    margin: 14px auto 18px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 2px solid rgba(251, 191, 36, 0.35) !important;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55) !important;
+    overflow: hidden !important;
+    transition: transform 0.45s var(--u-spring), border-color 0.3s ease, box-shadow 0.35s ease !important;
+}
+
+#fourth-year-section .team-card.lead-card:hover .team-photo {
+    transform: scale(1.07) translateY(-3px);
+    border-color: #fbbf24 !important;
+    box-shadow: 0 16px 34px -8px rgba(251, 191, 36, 0.32) !important;
+}
+
+#fourth-year-section .team-card.lead-card .team-photo-img {
+    transition: transform 0.55s var(--u-spring);
+}
+
+#fourth-year-section .team-card.lead-card:hover .team-photo-img {
+    transform: scale(1.08);
+}
+
+#fourth-year-section .team-card.lead-card .team-year-badge {
+    font-family: 'DM Mono', monospace !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.1em !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(251, 191, 36, 0.12) !important;
+    border: 1px solid rgba(251, 191, 36, 0.32) !important;
+    color: #fbbf24 !important;
+}
+
+html[data-theme="light"] #fourth-year-section .team-card.lead-card .team-year-badge {
+    background: rgba(225, 29, 72, 0.08) !important;
+    border-color: rgba(225, 29, 72, 0.25) !important;
+    color: #be123c !important;
+}
+
+#fourth-year-section .team-card.lead-card .team-name {
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 1.22rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 4px !important;
+    color: var(--u-text) !important;
+}
+
+#fourth-year-section .team-card.lead-card .team-role {
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    color: var(--u-text-muted) !important;
+    margin: 0 0 14px !important;
+}
+
+#fourth-year-section .team-card.lead-card .team-branch-pill {
+    margin-top: auto;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.71rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--u-border);
+    color: var(--u-text-sec);
+    transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+#fourth-year-section .team-card.lead-card:hover .team-branch-pill {
+    border-color: rgba(251, 191, 36, 0.4);
+    color: var(--u-text);
+}
+
+html[data-theme="light"] #fourth-year-section .team-card.lead-card .team-branch-pill {
+    background: rgba(15, 23, 42, 0.045);
+    color: #334155;
+}
+
+/* --- MODERN REFINED ALUMNI DIRECTORY --- */
+.alumni-modern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1040px;
+    margin: 0 auto;
+}
+
+.alumni-modern-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    border-radius: 20px;
+    background: var(--u-card-bg);
+    border: 1px solid var(--u-border);
+    box-shadow: inset 0 1px 0 var(--u-border-top), 0 12px 30px -16px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    transition: transform 0.35s var(--u-spring), border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+html[data-theme="light"] .alumni-modern-card {
+    box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -14px rgba(15, 23, 42, 0.08);
+}
+
+/* Subtle vertical accent bar on the left edge */
+.alumni-modern-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, var(--u-cyan), #8b5cf6);
+    opacity: 0.65;
+    transition: top 0.3s ease, bottom 0.3s ease, opacity 0.3s ease;
+}
+
+.alumni-modern-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(6, 182, 212, 0.38);
+    box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.58), 0 0 24px rgba(6, 182, 212, 0.1);
+}
+
+html[data-theme="light"] .alumni-modern-card:hover {
+    border-color: rgba(2, 132, 199, 0.32);
+    box-shadow: 0 18px 38px -14px rgba(15, 23, 42, 0.14);
+}
+
+.alumni-modern-card:hover::before {
+    top: 12%;
+    bottom: 12%;
+    opacity: 1;
+}
+
+.alumni-modern-avatar {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--u-border);
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.16));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--u-text);
+    transition: transform 0.35s var(--u-spring), border-color 0.25s ease;
+}
+
+.alumni-modern-card:hover .alumni-modern-avatar {
+    transform: scale(1.06);
+    border-color: var(--u-cyan);
+}
+
+.alumni-modern-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.alumni-modern-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.alumni-modern-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.alumni-modern-info h3 {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--u-text);
+    letter-spacing: -0.015em;
+}
+
+.alumni-batch-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.28);
+    color: #22d3ee;
+    white-space: nowrap;
+}
+
+html[data-theme="light"] .alumni-batch-pill {
+    background: rgba(2, 132, 199, 0.09);
+    border-color: rgba(2, 132, 199, 0.25);
+    color: #0369a1;
+}
+
+.alumni-modern-role {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--u-text-sec);
+}
+
+.alumni-modern-branch {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--u-text-muted);
+    margin-top: 2px;
+}
+
+@media (max-width: 820px) {
+    .alumni-modern-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   15. FIXED CENTERED BACKGROUND — SPARKLES + LOOPED VIBRANT OUTLINE DOT
+   ========================================================================== */
+.sico-fixed-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+}
+
+body > section,
+body > main,
+body > footer,
+.ticker-ribbon {
+    position: relative;
+    z-index: 1;
+}
+
+body > section {
+    background-color: transparent !important;
+}
+
+.sico-fixed-bg-core {
+    position: relative;
+    width: auto;
+    height: auto;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Continuous Full-Viewport Sparkles */
+.sico-fixed-sparkle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.78;
+}
+
+/* Wrapper locking the glowing outline & moving dot to the exact logo silhouette */
+.sico-logo-trace-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: min(500px, 78vw);
+    animation: sicoLogoFloat 6s ease-in-out infinite alternate;
+}
+
+/* Subtle blended base logo (no box, no heavy glow competing with the moving dot) */
+.sico-fixed-bg-logo {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    background: transparent !important;
+    opacity: 0.18;
+    mix-blend-mode: screen;
+    filter: none !important;
+}
+
+/* High-res outline + vibrant moving dot canvas */
+.sico-logo-trace-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+@keyframes sicoLogoFloat {
+    0%   { transform: scale(1) translateY(0px); }
+    100% { transform: scale(1.025) translateY(-5px); }
+}
+
+/* Light Mode Adaptation */
+html[data-theme="light"] .sico-fixed-sparkle-canvas {
+    opacity: 0.42;
+}
+
+html[data-theme="light"] .sico-fixed-bg-logo {
+    mix-blend-mode: normal;
+    opacity: 0.12;
+}
+
